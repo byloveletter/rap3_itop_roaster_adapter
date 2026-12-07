@@ -58,7 +58,7 @@ git clone https://github.com/byloveletter/rap3_itop_roaster_adapter.git ~/rap3
 
 ```bash
 cd ~/rap3
-deploy/setup.sh               # LCD를 180° 뒤집어 쓸 거면: deploy/setup.sh --rotate 90
+deploy/setup.sh               # LCD를 180° 뒤집어 쓸 거면: deploy/setup.sh --rotate 180
 sudo reboot
 ```
 
@@ -153,16 +153,15 @@ systemctl --user restart roaster-adapter
 
 ```bash
 cd ~/rap3
-sudo deploy/install-system.sh --rotate 90     # 뒤집기
-sudo deploy/install-system.sh --rotate 270    # 원래대로
+sudo deploy/install-system.sh --rotate 180    # 뒤집기
+sudo deploy/install-system.sh --rotate 0      # 원래대로
 sudo reboot
 ```
 
 재부팅 후 [5. 터치 보정](#5-터치-보정)을 다시 한다. 화면이 뒤집혀도 터치 센서 좌표는 그대로라서, 보정하기 전까지는 터치가 반대로 잡힌다.
 
-- `rotate` 값은 패널 원래 방향(세로) 기준이다. 270(기본값)과 90이 가로이고, 0과 180은 세로라 프로그램 화면(480x320)이 맞지 않는다.
-- 직접 고쳐도 된다: `/boot/firmware/config.txt`의 `dtoverlay=piscreen,drm` 줄을 `dtoverlay=piscreen,drm,rotate=90`으로.
-- **아직 실제로 시험하지 않았다.** 재부팅해도 화면이 그대로면 DRM 드라이버가 `rotate`를 받지 않는 것이니 270으로 되돌린다.
+- DRM 드라이버(ili9486)의 기본 화면이 가로 480x320이라 **0(기본값)과 180이 가로**이고, 90과 270은 세로라 프로그램 화면이 맞지 않는다. overlay 안에 적힌 `rotate=<270>`은 예전 fbtft 드라이버용이라 DRM에서는 쓰이지 않는다.
+- 직접 고쳐도 된다: `/boot/firmware/config.txt`의 `dtoverlay=piscreen,drm` 줄을 `dtoverlay=piscreen,drm,rotate=180`으로.
 
 ## 11. 문제 해결
 
