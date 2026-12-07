@@ -35,8 +35,8 @@ python3 tools/fake_artisan.py --interval 1 --script "1:heater 80;3:charge"
 # 실제 장비 (--serial 기본값 auto: /dev/ttyACM* 다음 /dev/ttyUSB*)
 python3 -m roaster_adapter [--serial /dev/ttyACM0] [--windowed] [--no-ui] [-v]
 # 설치 (Pi, 처음 설치부터 전체 절차는 deploy/README.md)
-deploy/setup.sh [--rotate 180]           # = sudo install-system.sh + install.sh
-sudo deploy/install-system.sh [--rotate 180]  # 패키지, LCD overlay(180 = 180° 뒤집기), 터치 보정 도구
+deploy/setup.sh [--rotate 270]           # = sudo install-system.sh + install.sh
+sudo deploy/install-system.sh [--rotate 270]  # 패키지, LCD overlay(270 = 180° 뒤집기), 터치 보정 도구
 deploy/install.sh                        # systemd 사용자 서비스 + XDG autostart + labwc rc.xml + 바탕화면 아이콘
 systemctl --user restart roaster-adapter
 journalctl --user -u roaster-adapter -f
@@ -50,7 +50,7 @@ python3 tools/make_artisan_settings.py [--host <Pi IP>] [--port 8080]   # -> art
 - 스레드 경계: `arduino.ArduinoLink`만 별도 스레드(pyserial이 blocking)이고, 콜백은 `loop.call_soon_threadsafe`로 asyncio 루프에 넘긴다. 나머지(`controller`, `preheat`, `wsserver`, `ui`)는 모두 한 asyncio 루프에서 돈다.
 - 규칙은 전부 `controller.Controller`에 있다(`_allowed()`가 출처별 권한, `check_watchdog()`가 워치독). UI와 WebSocket은 출처('touch', 'artisan')를 붙여 Controller 메서드를 부르기만 한다.
 - `tools/fake_arduino.py`는 pty 위에서 SkyCommand의 루프 타이밍과 `readString()` 동작을 흉내 낸다. 명령 두 개가 한 번에 읽히면 `LOST`를 찍으므로 링크 타이밍 검증에 쓴다.
-- LCD 설정: `/boot/firmware/config.txt`에 `dtoverlay=piscreen,drm`(ILI9486 DRM + ADS7846 터치). `rotate=180`을 붙이면 180° 뒤집힌다. DRM 드라이버는 overlay의 `rotation` 값만 읽고 기본 모드가 480x320이라 0(기본)과 180이 가로, 90/270은 세로다(overlay의 `rotate=<270>`은 fbtft용). 터치 보정은 바탕화면의 "Touch Calibration"(`deploy/touch-calibrate/` → `/usr/local/sbin/touch-calibrate`, tslib → udev `LIBINPUT_CALIBRATION_MATRIX`)이고, 화면 방향을 바꾸면 다시 보정한다. labwc 설정은 `deploy/labwc-rc.xml`(= Pi의 `~/.config/labwc/rc.xml`)이며, UI 창(app_id `roaster-adapter`)을 SPI-1으로 옮겨 전체화면으로 만든다.
+- LCD 설정: `/boot/firmware/config.txt`에 `dtoverlay=piscreen,drm`(ILI9486 DRM + ADS7846 터치). `rotate=270`을 붙이면 180° 뒤집힌 가로가 된다. `rotate=90`은 세로다. 둘 다 실제 LCD에서 확인했고, 드라이버 소스만 보고 짐작한 결과와 달랐다. 터치 보정은 바탕화면의 "Touch Calibration"(`deploy/touch-calibrate/` → `/usr/local/sbin/touch-calibrate`, tslib → udev `LIBINPUT_CALIBRATION_MATRIX`)이고, 화면 방향을 바꾸면 다시 보정한다. labwc 설정은 `deploy/labwc-rc.xml`(= Pi의 `~/.config/labwc/rc.xml`)이며, UI 창(app_id `roaster-adapter`)을 SPI-1으로 옮겨 전체화면으로 만든다.
 
 ## 표시 온도
 

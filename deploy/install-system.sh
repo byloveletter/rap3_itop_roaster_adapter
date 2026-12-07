@@ -1,11 +1,10 @@
 #!/bin/bash
 # System part of the Pi setup (needs root). Safe to run again.
-# Run from ~/rap3:  sudo deploy/install-system.sh [--rotate 0|180]
-#   --rotate 0    LCD landscape, default orientation (dtoverlay=piscreen,drm)
-#   --rotate 180  LCD landscape turned 180 degrees  (dtoverlay=piscreen,drm,rotate=180)
-# With drm the overlay's rotate sets the ili9486 DRM driver's 'rotation': its native mode is
-# 480x320, so 0 and 180 are landscape and 90/270 portrait. (The overlay's own rotate=<270>
-# is for the old fbtft driver and is not used by the DRM driver.)
+# Run from ~/rap3:  sudo deploy/install-system.sh [--rotate 0|90|180|270]
+#   --rotate 0    default orientation, landscape   (dtoverlay=piscreen,drm)
+#   --rotate 270  landscape turned 180 degrees     (dtoverlay=piscreen,drm,rotate=270)
+# Tried on the Waveshare 3.5" (A): 270 is the flipped landscape, 90 is portrait. 180 is untested.
+# The UI is 480x320, so only landscape values are usable.
 # Without --rotate the overlay line in config.txt is left as it is (added if missing).
 # The user part (service, autostart, labwc, desktop icon) is deploy/install.sh, run without sudo.
 set -e
@@ -15,13 +14,13 @@ ROTATE=
 while [ $# -gt 0 ]; do
     case "$1" in
         --rotate) ROTATE="$2"; shift 2 ;;
-        *) echo "usage: sudo $0 [--rotate 0|180]" >&2; exit 2 ;;
+        *) echo "usage: sudo $0 [--rotate 0|90|180|270]" >&2; exit 2 ;;
     esac
 done
 case "$ROTATE" in
     ''|0) OVERLAY='dtoverlay=piscreen,drm' ;;
-    180) OVERLAY='dtoverlay=piscreen,drm,rotate=180' ;;
-    *) echo "--rotate must be 0 or 180 (90 and 270 are portrait)" >&2; exit 2 ;;
+    90|180|270) OVERLAY="dtoverlay=piscreen,drm,rotate=$ROTATE" ;;
+    *) echo "--rotate must be 0, 90, 180 or 270" >&2; exit 2 ;;
 esac
 if [ "$(id -u)" != 0 ]; then
     echo "run with sudo" >&2
